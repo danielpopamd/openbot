@@ -69,6 +69,7 @@ const RELEASED_SOURCE_KEYS = new Set([
   "error.provider.codeLoginRefused",
   "error.backend.googleAppsNoCredits",
   "error.vault.unreadable",
+  "error.skill.installPathSymlink",
 ]);
 
 const logger = createOpenBotLogger("i18n-check");
