@@ -51,7 +51,7 @@ export class TurnContext {
   readonly #agentContexts = new Map<string, SessionText<string>>();
   readonly #styleReminders = new Map<string, boolean>();
   readonly #sharedComputers = new Map<string, string>();
-  readonly #pictureAccess = new Map<string, CodexPictureAccess>();
+  readonly #pictureAccess = new Map<string, CodexPictureAccess | "unknown">();
   readonly #memoryMoved = new Map<string, string>();
   readonly #stopNotes = new Map<string, string>();
   readonly #compacted = new Set<string>();
@@ -60,6 +60,7 @@ export class TurnContext {
   readonly #userLanguageSamples = new Map<string, string>();
 
   set(threadId: string, params: unknown, resume: boolean): void {
+    if (resume && !this.#pictureAccess.has(threadId)) this.#pictureAccess.set(threadId, "unknown");
     if (isDynamicRecord(params) && params.turnStyleReminder === true) {
       if (!this.#styleReminders.has(threadId)) this.#styleReminders.set(threadId, false);
     } else this.#styleReminders.delete(threadId);
@@ -126,7 +127,7 @@ export class TurnContext {
       this.#sharedComputers.set(threadId, SHARED_COMPUTERS_START);
   }
 
-  take(threadId: string, params: unknown, command = false, pictureAccess: CodexPictureAccess = "available"): string[] {
+  take(threadId: string, params: unknown, command = false, pictureAccess?: CodexPictureAccess): string[] {
     if (isDynamicRecord(params) && isString(params.openBotStopNote))
       this.#stopNotes.set(threadId, params.openBotStopNote);
     if (!command) this.rememberUserLanguage(threadId, params);
@@ -153,9 +154,9 @@ export class TurnContext {
             : null;
     if (command || sharedComputers === "") this.#sharedComputers.delete(threadId);
     else if (sharedComputers !== undefined) this.#sharedComputers.set(threadId, sharedComputers);
-    const pictureNote = teammates ? codexPictureAccessNote(this.#pictureAccess.get(threadId), pictureAccess) : null;
-    if (command) this.#pictureAccess.delete(threadId);
-    else this.#pictureAccess.set(threadId, pictureAccess);
+    const pictureNote =
+      teammates && pictureAccess ? codexPictureAccessNote(this.#pictureAccess.get(threadId), pictureAccess) : null;
+    if (pictureAccess) this.#pictureAccess.set(threadId, pictureAccess);
     const blocks = command
       ? []
       : [
@@ -200,7 +201,8 @@ export class TurnContext {
     if (context) context.delivered = context.atStart?.value;
     if (this.#styleReminders.has(threadId)) this.#styleReminders.set(threadId, false);
     this.#sharedComputers.delete(threadId);
-    this.#pictureAccess.delete(threadId);
+    const pictureAccess = this.#pictureAccess.get(threadId);
+    if (pictureAccess && pictureAccess !== "available") this.#pictureAccess.set(threadId, "unknown");
     if (this.#reminded.delete(threadId)) this.#compacted.add(threadId);
   }
 
