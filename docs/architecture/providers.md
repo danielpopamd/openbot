@@ -3980,7 +3980,8 @@ A ChatGPT account with a known Free plan (`PoolCandidate.freePlan`) is open to b
 paid account is open, because Codex gives its `image_gen` tool only to a paid plan. An account with an
 unknown plan counts as paid. The plan comes from `account/read` and Codex's `account/updated`. When a
 Codex client runs on a Free plan or an API key, the turn carries an `<openbot_picture_access>` note
-(`codexPictureAccessNote`), so the agent can say why the tool is missing.
+(`codexPictureAccessNote`), so the agent can say why the tool is missing. The finish check gets the same fact
+(`FinishCheckInput.picturesNeedPaidPlan`), so it does not continue a turn that waits for the choice of the user.
 
 The pool moves an agent only when a message waits, so an idle agent can stay on a spent account.
 `AgentService.#agentsWithPoolRoom` tells the clients that its next message still runs: a ready member that is

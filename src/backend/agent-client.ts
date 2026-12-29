@@ -108,6 +108,7 @@ export interface AgentClient {
   readonly turnContext?: boolean;
   readonly userInputNote?: boolean;
   accountPlan?(): string | null;
+  pictureToolNeedsPaidPlan?(): boolean;
   readonly modelAddressVariable?: string;
   commandProxyVariables?(codexConfig: DynamicRecord | null): Readonly<Record<string, string>>;
   readonly running: boolean;

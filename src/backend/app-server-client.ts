@@ -1640,6 +1640,10 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     this.#signIn = mode ? { type, planType: getString(params, "planType") } : null;
   }
 
+  pictureToolNeedsPaidPlan(): boolean {
+    return this.#pictureAccess() !== "available";
+  }
+
   #pictureAccess(): CodexPictureAccess {
     if (this.#signIn?.type === "apiKey") return "api-key";
     return this.#signIn?.planType === CHATGPT_FREE_PLAN ? "free-plan" : "available";
