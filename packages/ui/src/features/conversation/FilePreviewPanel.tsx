@@ -508,9 +508,6 @@ export default function FilePreviewPanel(props: FilePreviewPanelProps) {
           <Show when={previewKind() === "text" && text().truncated}>
             <p class="file-preview-truncated">{t("preview.truncated", { limit: format.number(TEXT_LIMIT) })}</p>
           </Show>
-          <Show when={colorsNoticeShown()}>
-            <p class="file-preview-truncated">{t("preview.withoutColors")}</p>
-          </Show>
         </Show>
         <Show when={previewKind() === "image" && previewUrl()}>
           <Show
@@ -589,6 +586,9 @@ export default function FilePreviewPanel(props: FilePreviewPanelProps) {
           </div>
         </Show>
       </div>
+      <Show when={colorsNoticeShown()}>
+        <p class="file-preview-truncated">{t("preview.withoutColors")}</p>
+      </Show>
     </aside>
   );
 }
