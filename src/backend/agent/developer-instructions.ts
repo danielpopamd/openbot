@@ -203,6 +203,7 @@ function savedLoginsInstructions(): string[] {
 }
 
 const SAVED_LOGINS_BLOCK_START = "<openbot_saved_logins>";
+const PICTURE_ACCESS_BLOCK_START = "<openbot_picture_access>";
 
 export function savedLoginsUpdate(delivered: boolean | undefined, current: boolean): string | null {
   if (delivered === current || (delivered === undefined && !current)) return null;
@@ -212,6 +213,22 @@ export function savedLoginsUpdate(delivered: boolean | undefined, current: boole
       ? savedLoginsInstructions()
       : ["The user no longer shares saved logins with OpenBot. Earlier saved-login notes no longer apply."]),
     "</openbot_saved_logins>",
+  ].join("\n");
+}
+
+export type CodexPictureAccess = "available" | "free-plan" | "api-key";
+
+export function codexPictureAccessNote(
+  delivered: CodexPictureAccess | undefined,
+  access: CodexPictureAccess,
+): string | null {
+  if (delivered === access || (delivered === undefined && access === "available")) return null;
+  return [
+    PICTURE_ACCESS_BLOCK_START,
+    access === "available"
+      ? "Your ChatGPT account now gives you image_gen. Earlier picture notes no longer apply."
+      : `You run on ${access === "free-plan" ? "a ChatGPT account with the Free plan" : "an OpenAI API key"}. Codex gives its image_gen tool only to a paid ChatGPT plan. When the user wants a picture and image_gen is missing or its call fails, that is the reason: tell the user in one or two plain sentences that pictures with ChatGPT need a paid ChatGPT plan, and give the two ways to continue: use an account with a paid plan in Providers > ChatGPT, or let you make the picture with OpenBot credits. Run openbot.generate_image only after the user agrees, or at once when the user or the routine already chose OpenBot credits. If image_gen is in your tool list, call it first.`,
+    "</openbot_picture_access>",
   ].join("\n");
 }
 
@@ -737,6 +754,7 @@ export function isTurnContextBlock(text: string): boolean {
     TEAMMATES_BLOCK_START,
     INSTRUCTIONS_FILE_BLOCK_START,
     SAVED_LOGINS_BLOCK_START,
+    PICTURE_ACCESS_BLOCK_START,
     AGENT_CONTEXT_BLOCK_START,
     TURN_STYLE_START,
     REPLY_LANGUAGE_START,
@@ -754,7 +772,7 @@ export function isTurnContextBlock(text: string): boolean {
 
 export function withoutTurnContext(text: string): string {
   return text.replace(
-    /^(?:<(openbot_api_reference|openbot_saved_memories|openbot_saved_memories_update|openbot_section_teammates|openbot_agent_instructions|openbot_saved_logins|openbot_agent_context|openbot_shared_computers|openbot_turn_style|openbot_reply_language|openbot_steer|openbot_background_wake|openbot_session_reload|openbot_repeated_request|openbot_continued_request|openbot_declined_action|openbot_stop|openbot_stopped_programs|openbot_lost_background_work|openbot_local_time)>\n[\s\S]*?\n<\/\1>\n*)+/u,
+    /^(?:<(openbot_api_reference|openbot_saved_memories|openbot_saved_memories_update|openbot_section_teammates|openbot_agent_instructions|openbot_saved_logins|openbot_picture_access|openbot_agent_context|openbot_shared_computers|openbot_turn_style|openbot_reply_language|openbot_steer|openbot_background_wake|openbot_session_reload|openbot_repeated_request|openbot_continued_request|openbot_declined_action|openbot_stop|openbot_stopped_programs|openbot_lost_background_work|openbot_local_time)>\n[\s\S]*?\n<\/\1>\n*)+/u,
     "",
   );
 }
