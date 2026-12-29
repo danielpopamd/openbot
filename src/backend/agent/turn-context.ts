@@ -5,6 +5,7 @@ import {
   agentContextUpdate,
   type CodexPictureAccess,
   codexPictureAccessNote,
+  type DeliveredPictureAccess,
   externalMemoryUpdate,
   type InstructionsFileText,
   instructionsFileUpdate,
@@ -51,7 +52,7 @@ export class TurnContext {
   readonly #agentContexts = new Map<string, SessionText<string>>();
   readonly #styleReminders = new Map<string, boolean>();
   readonly #sharedComputers = new Map<string, string>();
-  readonly #pictureAccess = new Map<string, CodexPictureAccess | "unknown">();
+  readonly #pictureAccess = new Map<string, DeliveredPictureAccess>();
   readonly #memoryMoved = new Map<string, string>();
   readonly #stopNotes = new Map<string, string>();
   readonly #compacted = new Set<string>();
@@ -154,9 +155,12 @@ export class TurnContext {
             : null;
     if (command || sharedComputers === "") this.#sharedComputers.delete(threadId);
     else if (sharedComputers !== undefined) this.#sharedComputers.set(threadId, sharedComputers);
-    const pictureNote =
-      teammates && pictureAccess ? codexPictureAccessNote(this.#pictureAccess.get(threadId), pictureAccess) : null;
-    if (pictureAccess) this.#pictureAccess.set(threadId, pictureAccess);
+    const deliveredAccess = this.#pictureAccess.get(threadId);
+    const pictureNote = teammates && pictureAccess ? codexPictureAccessNote(deliveredAccess, pictureAccess) : null;
+    if (pictureAccess) {
+      const hadNote = deliveredAccess !== undefined && deliveredAccess !== "available";
+      this.#pictureAccess.set(threadId, pictureAccess === "available" && hadNote ? "lifted" : pictureAccess);
+    }
     const blocks = command
       ? []
       : [

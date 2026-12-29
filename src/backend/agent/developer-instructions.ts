@@ -217,12 +217,14 @@ export function savedLoginsUpdate(delivered: boolean | undefined, current: boole
 }
 
 export type CodexPictureAccess = "available" | "free-plan" | "api-key";
+export type DeliveredPictureAccess = CodexPictureAccess | "unknown" | "lifted";
 
 export function codexPictureAccessNote(
-  delivered: CodexPictureAccess | "unknown" | undefined,
+  delivered: DeliveredPictureAccess | undefined,
   access: CodexPictureAccess,
 ): string | null {
-  if (delivered === access || (delivered === undefined && access === "available")) return null;
+  if (delivered === access) return null;
+  if (access === "available" && (delivered === undefined || delivered === "lifted")) return null;
   return [
     PICTURE_ACCESS_BLOCK_START,
     access === "available"
